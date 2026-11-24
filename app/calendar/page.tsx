@@ -1,3 +1,3 @@
-import { CalendarPage } from "../../components/PrototypePages";
+import { CalendarView } from "../../components/CalendarView";
 export const dynamic = "force-static";
-export default CalendarPage;
+export default CalendarView;

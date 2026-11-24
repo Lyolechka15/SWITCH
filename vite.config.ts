@@ -1,8 +1,8 @@
 import vinext from "vinext";
 import { defineConfig } from "vite";
-export default defineConfig(async () => {
+export default defineConfig(({ command }) => {
   return {
-    base: "/SWITCH/",
+    base: command === "build" ? "/SWITCH/" : "/",
     plugins: [vinext()],
   };
 });

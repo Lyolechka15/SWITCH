@@ -37,17 +37,19 @@ flowchart LR
 
 ### Технологии и структура
 
-✅ Frontend написан на **TypeScript** и **React 19**. Сборку выполняют **Vinext** как Next-совместимый слой и **Vite**. `vite.config.ts` устанавливает `base: "/SWITCH/"`; `next.config.ts` задаёт `output: "export"`. Это статический export, а не запущенный Next.js server.
+✅ Frontend написан на **TypeScript** и **React 19**. Сборку выполняют **Vinext** как Next-совместимый слой и **Vite**. `vite.config.ts` использует `/` в режиме разработки и `/SWITCH/` при сборке; `next.config.ts` задаёт `output: "export"`. Это статический export, а не запущенный Next.js server.
 
 ✅ `app/` содержит файловые маршруты, `components/` — переиспользуемые UI-компоненты, `data/` — локальные mock data, CSS находится в `app/globals.css`, `app/v02.css`, `app/v03.css` и `app/v04.css`.
 
-✅ `SiteLink` формирует href с `/SWITCH/`. Он нужен, потому что GitHub Pages публикует проект не в корне домена, а по пути `https://lyolechka15.github.io/SWITCH/`.
+✅ `SiteLink` формирует href на основе `import.meta.env.BASE_URL`. Он нужен, потому что GitHub Pages публикует проект не в корне домена, а по пути `https://lyolechka15.github.io/SWITCH/`.
 
 Ответственность frontend: показывать интерфейс, принимать пользовательские действия, отображать статические и будущие API-данные, формировать навигацию и будущие формы. Проверка прав, хранение секретов и изменение persistent-данных не должны выполняться только в браузере.
 
 ### Существующие маршруты
 
-✅ `/`, `/catalog`, `/teachers`, `/profile`, `/messages`, `/calendar`, `/wallet`, `/ratings`, `/achievements`, `/knowledge-tree`, `/settings`.
+✅ `/`, `/catalog`, `/teachers`, `/profile`, `/messages`, `/calendar`, `/wallet`, `/ratings`, `/achievements`, `/settings`.
+
+Календарь находится в основной навигации. Рейтинг расположен рядом с профилем в меню пользователя. Кошелёк открывается по балансу в профиле или в шапке.
 
 ⏳ `/login` и `/register` сейчас отсутствуют и являются частью следующего вертикального сценария MVP.
 
@@ -85,7 +87,6 @@ Fastify выбран как компактный HTTP-framework: он маршр
 | Wallet / SWITCH Hours | Экран баланса и концепция времени | 🟡 UI mock |
 | Transactions | Журнал операций Hours | ⏳ |
 | Teaching / Lessons | Запросы и завершённые занятия | ⏳ |
-| Knowledge Tree | Визуализация дерева | 🟡 mock relations |
 | Ratings | Интерфейс рейтинга | 🟡 mock data |
 | Achievements | Интерфейс достижений | 🟡 mock data |
 | Messages | UI мессенджера | 🟡 локальное state |
@@ -103,7 +104,6 @@ Fastify выбран как компактный HTTP-framework: он маршр
 - ✅ `AppShell` — общий header, меню и навигация.
 - ✅ `SiteLink` — безопасно добавляет GitHub Pages prefix к внутренним ссылкам.
 - ✅ `CatalogView` — фильтрация и отображение каталога на mock data.
-- ✅ `KnowledgeTree` — интерактивная визуализация древа на локальных данных.
 - ✅ `PrototypePages` — набор текущих прототипных страниц, включая profile, ratings, messages и calendar.
 
 ### Backend modules/functions
@@ -114,7 +114,7 @@ Fastify выбран как компактный HTTP-framework: он маршр
 
 ### Domain entities
 
-⏳ Следующие сущности — архитектурная модель будущего backend, а не реализованные таблицы: `User`, `Profile`, `Skill`, `UserSkill`, `Wallet`, `HourTransaction`, `TeachingRequest`, `Lesson`, `KnowledgeConnection`, `Conversation`, `Message`, `RatingEvent`, `Achievement`, `UserAchievement`, `Notification`.
+⏳ Следующие сущности — архитектурная модель будущего backend, а не реализованные таблицы: `User`, `Profile`, `Skill`, `UserSkill`, `Wallet`, `HourTransaction`, `TeachingRequest`, `Lesson`, `Conversation`, `Message`, `RatingEvent`, `Achievement`, `UserAchievement`, `Notification`.
 
 ## 7. Зависимости между модулями
 
@@ -125,7 +125,6 @@ flowchart TD
   catalog[Catalog] -.-> skills[Skill / UserSkill]
   profile[Profile] -.-> user[User / Profile]
   wallet[Wallet] -.-> ledger[Wallet / HourTransaction]
-  tree[Knowledge Tree] -.-> lessons[Completed teaching relations]
   ratings[Ratings] -.-> ratingEvents[RatingEvent]
   messages[Messages] -.-> conversations[Conversation / Message]
   api -.-> auth[Supabase Auth]
@@ -142,14 +141,13 @@ flowchart TD
 
 - `data/catalog.ts` — категории и навыки каталога;
 - `data/home.ts` — часть домашнего контента;
-- `data/knowledgeTree.ts` — узлы и связи визуального дерева;
 - `components/PrototypePages.tsx` — mock-профиль, преподаватели, рейтинг, операции, сообщения, календарь и другие страницы;
 - `components/AppShell.tsx` — mock-пользователь и баланс;
-- `components/CatalogView.tsx` и `components/KnowledgeTree.tsx` — локальные интерактивные состояния.
+- `components/CatalogView.tsx` — локальные состояния поиска, фильтров и избранного.
 
 ### MVP
 
-⏳ В PostgreSQL должны перейти users/profiles, skills/user_skills, teaching requests/lessons, wallets/hour transactions, knowledge connections, conversations/messages, rating events, achievements и notifications.
+⏳ В PostgreSQL должны перейти users/profiles, skills/user_skills, teaching requests/lessons, wallets/hour transactions, conversations/messages, rating events, achievements и notifications.
 
 React state и localStorage не подходят как единственный источник истины: они принадлежат одному браузеру, очищаются/расходятся между устройствами и не дают server-side проверки прав или корректных финансовоподобных проводок времени.
 
@@ -172,7 +170,6 @@ erDiagram
   WALLET ||--o{ HOUR_TRANSACTION : records
   USER ||--o{ TEACHING_REQUEST : creates
   TEACHING_REQUEST ||--o{ LESSON : results_in
-  LESSON ||--o{ KNOWLEDGE_CONNECTION : confirms
   CONVERSATION ||--o{ MESSAGE : contains
   USER ||--o{ RATING_EVENT : earns
   USER ||--o{ USER_ACHIEVEMENT : receives
@@ -195,27 +192,13 @@ erDiagram
 
 Текущий экран wallet демонстрационный и не имеет ledger.
 
-## 12. Knowledge Tree
-
-🟡 Текущий `KnowledgeTree` показывает будущую визуализацию на mock data. ⏳ В backend дерево не должно храниться как вручную редактируемая структура.
-
-Источником истины должны быть факты завершённого обучения. Если Ольга обучила Анну, а Анна обучила Марию, дерево по этим событиям строится как:
-
-```text
-Ольга
-└── Анна
-    └── Мария
-```
-
-Так нет дублирования данных; дерево можно пересчитать, отфильтровать по skill и показать по поколениям. Основанием связи служит `KnowledgeConnection`, созданный из завершённого teaching/lesson event.
-
-## 13. Authentication
+## 12. Authentication
 
 ⏳ Целевая схема: **Supabase Auth → access token → frontend → Authorization header → Fastify → token verification → current user**.
 
 Пароль не хранится в `Profile`. Frontend получает только публичную конфигурацию и пользовательский access token, но никогда не secret/service key. Backend не доверяет `userId`, присланному браузером: current user определяется только из проверенного token. Authentication пока не реализована.
 
-## 14. API
+## 13. API
 
 ### Уже реализовано
 
@@ -230,7 +213,7 @@ erDiagram
 
 Полный API намеренно не фиксируется до появления первого вертикального сценария.
 
-## 15. CORS и безопасность
+## 14. CORS и безопасность
 
 ✅ Backend allowlist включает `http://localhost:5173` и `https://lyolechka15.github.io`; wildcard `*` не используется. Это особенно важно для будущих authenticated requests: API должен разрешать только известные frontend origins.
 
@@ -241,7 +224,7 @@ erDiagram
 
 Секреты нельзя commit, передавать frontend или логировать. Это относится к database credentials и Supabase service/secret keys.
 
-## 16. Deployment
+## 15. Deployment
 
 ### Текущая реальность
 
@@ -258,7 +241,7 @@ hosted Fastify API
       → Supabase PostgreSQL / Auth
 ```
 
-## 17. Рассмотренные альтернативы
+## 16. Рассмотренные альтернативы
 
 | Вариант | Плюсы | Минусы | Решение |
 |---|---|---|---|
@@ -270,13 +253,13 @@ hosted Fastify API
 | Prisma | Зрелый ORM и migrations | Дополнительный слой/настройка | Рассматривается |
 | Drizzle / SQL migrations | Типизация или прозрачный SQL | Решение ещё не зафиксировано | Рассматривается |
 
-## 18. Почему выбрана текущая архитектура
+## 17. Почему выбрана текущая архитектура
 
 Frontend уже удобно публикуется статически, поэтому GitHub Pages остаётся его hosting. Backend требует server runtime для проверки прав, работы с секретами и business logic. Database должна быть persistent, а authentication не стоит писать с нуля для учебного MVP.
 
 Разделение frontend, API и database позволяет постепенно заменять mock data реальными запросами, не переписывая UI и не ломая GitHub Pages deployment.
 
-## 19. Ограничения v0.2
+## 18. Ограничения v0.2
 
 - 🟡 большая часть экранов использует mock data;
 - 🟡 Fastify пока не deployed;
@@ -284,9 +267,8 @@ Frontend уже удобно публикуется статически, поэ
 - ⏳ authentication не реализована;
 - 🟡 API содержит только health endpoint;
 - 🟡 SWITCH Hours пока mock;
-- 🟡 Knowledge Tree визуализирует mock relations.
 
-## 20. План перехода к v0.3
+## 19. План перехода к v0.3
 
 Следующая контрольная точка должна дать один вертикальный рабочий сценарий:
 
@@ -297,11 +279,11 @@ Registration → Login → authenticated user → editable Profile
 
 Это соединит все слои: `UI → Auth → API → Database → API → UI`.
 
-## 21. Краткая памятка для защиты
+## 20. Краткая памятка для защиты
 
 «Я разделила SWITCH на frontend и backend. Frontend уже опубликован на GitHub Pages и отвечает за интерфейс, навигацию и отображение данных. GitHub Pages статичен, поэтому business logic, секреты и БД нельзя размещать там. Для этого создан отдельный Fastify API. Сейчас он реализован как foundation с health endpoint, CORS и проверкой конфигурации. Следующим шагом я подключу Supabase Auth и PostgreSQL, чтобы profile и навыки сохранялись между перезагрузками. Mock data затем будут постепенно заменяться API-данными, без переписывания существующего UI».
 
-## 22. Простыми словами: как читать текущую архитектуру
+## 21. Простыми словами: как читать текущую архитектуру
 
 ### Frontend и путь до экрана
 
@@ -311,7 +293,7 @@ Registration → Login → authenticated user → editable Profile
 
 **State** — временная память компонента в открытой вкладке. В `CatalogView` это `query`, `category`, `level`, `format`, `time`, `sort`, `view` и `favourites`; они меняются через `setQuery`, `setCategory` и другие setters. Пользователь сразу видит изменения, но после reload это state не сохраняется.
 
-**Mock data** — демонстрационные данные из исходного кода. Карточки каталога лежат в `data/catalog.ts`, а люди и связи Knowledge Tree — в `data/knowledgeTree.ts`. **Persistent data** будет храниться в PostgreSQL, поэтому останется после reload, входа с другого устройства и нового запуска приложения.
+**Mock data** — демонстрационные данные из исходного кода. Карточки каталога лежат в `data/catalog.ts`. **Persistent data** будет храниться в PostgreSQL, поэтому останется после reload, входа с другого устройства и нового запуска приложения.
 
 **Vinext** и **Vite** собирают исходный React-код в файлы для браузера. **Build** — это процесс `pnpm build`, создающий `dist/client`. **Static export** означает итоговые HTML, JavaScript, CSS и assets без постоянно запущенного Next-server. Их публикует **GitHub Pages**.
 
@@ -339,11 +321,10 @@ Registration → Login → authenticated user → editable Profile
 
 **Secret key** даёт server-only доступ и не может находиться в `VITE_*`, React-коде или GitHub Pages build. Public frontend-настройки могут иметь `VITE_*`; database URL и secrets должны быть только на backend hosting. **Database migration** — версионируемый SQL/ORM-файл для воспроизводимого создания и изменения таблиц. Migrations сейчас отсутствуют.
 
-### SWITCH Hours и Knowledge Tree
+### SWITCH Hours
 
 **SWITCH Hours ledger** — будущий неизменяемый журнал операций внутреннего времени. Каждому изменению баланса соответствует `HourTransaction`; число баланса нельзя менять вручную. **Database transaction** атомарно записывает проводку и баланс: сохраняются обе операции либо ни одна. **Idempotency** защищает от двойного начисления при повторе одного запроса.
 
-**Knowledge Tree** — экран `components/KnowledgeTree.tsx`, показывающий передачу знания между людьми. Сейчас он использует `knowledgePeople` и `knowledgeLinks` из `data/knowledgeTree.ts`; в будущем дерево будет строиться из реальных завершённых занятий, а не храниться как вручную изменяемая картинка.
 
 # Где что находится в коде SWITCH
 
@@ -351,14 +332,11 @@ Registration → Login → authenticated user → editable Profile
 |---|---|---|
 | `app/page.tsx` | Главная | Собирает home screen и CTA через `AppShell` и `SiteLink`. |
 | `app/catalog/page.tsx` | Маршрут каталога | Экспортирует `CatalogView` как статическую страницу. |
-| `app/knowledge-tree/page.tsx` | Маршрут дерева | Оборачивает `KnowledgeTree` в `AppShell`. |
 | `components/AppShell.tsx` | Общий header | Отрисовывает навигацию, поиск, mock balance и profile dropdown. |
 | `components/SiteLink.tsx` | Навигация Pages | `siteHref` добавляет `/SWITCH/`, `siteRoute` нормализует путь. |
 | `components/CatalogView.tsx` | Каталог | Хранит фильтры/state и через `useMemo` вычисляет `shown`. |
-| `components/KnowledgeTree.tsx` | Дерево | Выбирает узел, строит `activeLinks` и `chain`, рисует SVG связи. |
 | `components/PrototypePages.tsx` | Prototype-экраны | Содержит mock UI профиля, wallet, рейтинга, сообщений и календаря. |
 | `data/catalog.ts` | Catalog mock data | Экспортирует `catalogCategories` и `skills`. |
-| `data/knowledgeTree.ts` | Данные дерева | Экспортирует `knowledgePeople` и `knowledgeLinks`. |
 | `server/src/index.ts` | Запуск API | Вызывает `loadConfig`, `buildServer` и `app.listen`. |
 | `server/src/app.ts` | Fastify API | Создаёт `buildServer`, CORS, health route, 404 и error handler. |
 | `server/src/config.ts` | Проверка config | Zod-schema валидирует и `loadConfig` возвращает `ApiConfig`. |
@@ -376,10 +354,6 @@ Registration → Login → authenticated user → editable Profile
 
 `input onChange` вызывает `setQuery(e.target.value)` → меняется state `query` → `useMemo` пересчитывает `shown`, фильтруя `skills` по `skill.title` и `skill.category` → React повторно рисует карточки. Category chips вызывают `setCategory`, кнопка сброса вызывает `reset`, а favourite меняет `favourites` через `setFavourites`.
 
-### Пользователь открывает Knowledge Tree
-
-`/SWITCH/knowledge-tree` → `app/knowledge-tree/page.tsx` → `KnowledgeTree` → `knowledgePeople` и `knowledgeLinks` → кнопки узлов и SVG paths. State `selected` определяет человека; `activeLinks` и `chain` вычисляются через `useMemo`. `onMouseEnter`, `onFocus` и `onClick` вызывают `setSelected(person.id)`. `tree-state-toggle` меняет `empty` через `setEmpty(!empty)` и возвращает выбор к `setSelected("olga")`.
-
 ### Пользователь переходит между страницами
 
 `SiteLink` → `siteHref` добавляет `/SWITCH/` → browser navigation → GitHub Pages отдаёт статическую страницу. Это реальная реализация внутренних ссылок без Next `basePath`.
@@ -394,7 +368,6 @@ Registration → Login → authenticated user → editable Profile
 
 `CatalogView.tsx` — пример React state: фильтры локально пересчитывают mock-список навыков без backend.
 
-`KnowledgeTree.tsx` — интерактивная визуализация: получает узлы/связи из `data/knowledgeTree.ts`, подсвечивает путь и показывает цепочку знаний.
 
 `AppShell.tsx` — общий каркас страниц. Пользователь «Ольга» и баланс в нём пока mock, это не настоящая сессия.
 
@@ -406,6 +379,6 @@ Registration → Login → authenticated user → editable Profile
 
 # Как объяснить SWITCH за 2 минуты
 
-«Я разрабатываю SWITCH — платформу, где пользователь может одновременно учиться и учить других. Сейчас есть React/TypeScript frontend: главная, каталог, преподаватели, профиль, рейтинг и интерактивное древо знаний. Сайт опубликован на GitHub Pages, но большинство данных пока демонстрационные.
+«Я разрабатываю SWITCH — платформу, где пользователь может одновременно учиться и учить других. Сейчас есть React/TypeScript frontend: главная, каталог, преподаватели, профиль, рейтинг и календарь. Сайт опубликован на GitHub Pages, но большинство данных пока демонстрационные.
 
 Я уже отделила backend в `server/`: это Fastify API с CORS и проверкой конфигурации. GitHub Pages отдаёт статические страницы, но не может безопасно хранить пользователей, пароли и БД, поэтому backend будет размещён отдельно. Следующий этап — Supabase Auth и PostgreSQL: регистрация, вход, сохранение profile и данные после перезагрузки. Архитектура позволяет постепенно заменить mock data реальными API-данными без переписывания UI».

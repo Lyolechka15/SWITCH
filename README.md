@@ -19,7 +19,6 @@ SWITCH — платформа обмена знаниями и навыками 
 - Главная, Каталог, Преподаватели;
 - Профиль — prototype/mock;
 - SWITCH Hours / Wallet — prototype/mock;
-- Knowledge Tree — интерактивная визуализация на mock data;
 - Ratings, Achievements, Messages — prototype/mock, Calendar и Settings;
 - Fastify backend foundation в `server/`;
 - `GET /v1/health`;
@@ -46,7 +45,7 @@ SWITCH — платформа обмена знаниями и навыками 
 
 Документ: [docs/PRODUCT.md](docs/PRODUCT.md)
 
-Описывает пользователя, проблему, альтернативные способы решения, решение SWITCH, SWITCH Hours, Knowledge Tree, пользовательские сценарии и границы MVP.
+Описывает пользователя, проблему, альтернативные способы решения, решение SWITCH, SWITCH Hours, пользовательские сценарии и границы MVP.
 
 ### v0.2 — Architecture
 
@@ -79,7 +78,7 @@ Supabase/Auth/PostgreSQL на схеме — целевая часть след�
 |---|---|
 | `app/` | Страницы и маршруты frontend. |
 | `components/` | React-компоненты и prototype-страницы. |
-| `data/` | Демонстрационные данные каталога и древа знаний. |
+| `data/` | Демонстрационные данные каталога. |
 | `server/` | Отдельный Fastify API foundation. |
 | `docs/` | Product Brief и архитектурная документация. |
 | `public/` | Статические изображения и favicon. |
@@ -97,7 +96,6 @@ Supabase/Auth/PostgreSQL на схеме — целевая часть след�
 /wallet
 /ratings
 /achievements
-/knowledge-tree
 /settings
 ```
 
@@ -113,6 +111,14 @@ pnpm dev
 
 ```bash
 pnpm build
+```
+
+Локальный frontend открывается по адресу `http://localhost:5173/`. Production-сборка предназначена для GitHub Pages под `/SWITCH/`.
+
+Проверка типов и тесты маршрутизации:
+
+```bash
+pnpm check
 ```
 
 ### Backend development
@@ -140,3 +146,10 @@ Backend-код существует в `server/`, но пока не опубл�
 
 - [docs/PRODUCT.md](docs/PRODUCT.md) — Product Brief v0.1.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Architecture v0.2.
+
+
+## Локальные сценарии
+
+Профиль, его фотография и навыки, предпочтения уведомлений и личные события календаря сохраняются в браузере. Данные доступны в этом браузере и на этом адресе. Они не синхронизируются между устройствами и исчезнут при очистке данных сайта. Личные события не участвуют в бронировании. Календарь принимает будущие занятия как отдельный источник только для чтения.
+
+У преподавателей демонстрационные профили. Ссылки «Написать» передают ID участника в URL. Мессенджер пока показывает исходный демодиалог. Рейтинги, награды и баланс демонстрационные. Настройки уведомлений сохраняют предпочтения без отправки push.

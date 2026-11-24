@@ -1,17 +1,6 @@
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 
-export const GITHUB_PAGES_BASE = "/SWITCH";
-
-export function siteHref(path: string) {
-  if (/^(?:[a-z]+:|#)/i.test(path)) return path;
-  const route = path === "/" ? "/" : `/${path.replace(/^\/+/, "")}`;
-  return route === "/" ? `${GITHUB_PAGES_BASE}/` : `${GITHUB_PAGES_BASE}${route}`;
-}
-
-export function siteRoute(path: string) {
-  const route = path.replace(new RegExp(`^${GITHUB_PAGES_BASE}(?=/|$)`), "");
-  return route || "/";
-}
+import { siteHref } from "./siteRoutes";
 
 type SiteLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   href: string;
@@ -19,5 +8,5 @@ type SiteLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
 };
 
 export function SiteLink({ href, children, ...props }: SiteLinkProps) {
-  return <a href={siteHref(href)} {...props}>{children}</a>;
+  return <a href={siteHref(href, import.meta.env.BASE_URL)} {...props}>{children}</a>;
 }

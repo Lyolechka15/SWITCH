@@ -1,3 +1,3 @@
-import { ProfilePage } from "../../components/PrototypePages";
+import { MemberProfile } from "../../components/MemberProfile";
 export const dynamic = "force-static";
-export default ProfilePage;
+export default MemberProfile;

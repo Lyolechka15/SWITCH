@@ -1,3 +1,3 @@
-import { WalletPage } from "../../components/PrototypePages";
+import { WalletView } from "../../components/WalletView";
 export const dynamic = "force-static";
-export default WalletPage;
+export default WalletView;

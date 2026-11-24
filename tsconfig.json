@@ -27,7 +27,7 @@
         "./*"
       ]
     },
-    "types": ["node"]
+    "types": ["node", "vite/client"]
   },
   "include": [
     "next-env.d.ts",

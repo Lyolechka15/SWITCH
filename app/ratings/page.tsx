@@ -1,3 +1,3 @@
-import { RatingsPage } from "../../components/PrototypePages";
+import { RankingsView } from "../../components/RankingsView";
 export const dynamic = "force-static";
-export default RatingsPage;
+export default RankingsView;

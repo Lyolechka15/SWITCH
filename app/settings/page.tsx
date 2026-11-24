@@ -1,3 +1,3 @@
-import { SettingsPage } from "../../components/PrototypePages";
+import { SettingsView } from "../../components/SettingsView";
 export const dynamic = "force-static";
-export default SettingsPage;
+export default SettingsView;
