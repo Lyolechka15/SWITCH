@@ -22,10 +22,12 @@ const bookingSchema = z.object({
   status: z.enum(["pending", "confirmed", "declined", "cancelled", "completed"]),
   starts_at: instant, ends_at: instant, role: z.enum(["teacher", "student"]),
   peer_id: uuid, peer_name: z.string(), avatar_path: z.string().nullable(),
+  cost_minutes: z.number().int().positive().nullish(),
+  teacher_confirmed_at: instant.nullish(), student_confirmed_at: instant.nullish(),
 });
 export type Booking = z.infer<typeof bookingSchema>;
 export type BookingStatus = Booking["status"];
-export type BookingAction = "confirmed" | "declined" | "cancelled" | "completed";
+export type BookingAction = "confirmed" | "declined" | "cancelled" | "delivered";
 const optionsSchema = z.object({ skills: z.object({ id: uuid, title: z.string() }).array(), slots: instant.array() });
 export type BookingOptions = z.infer<typeof optionsSchema>;
 
@@ -60,7 +62,9 @@ export function bookingRepository(client: SupabaseClient) {
       return uuid.parse(data);
     },
     async status(id: string, action: BookingAction) {
-      const { error } = await client.rpc("change_booking_status", { target_id: id, next_status: action });
+      const { error } = action === "delivered"
+        ? await client.rpc("confirm_booking_delivery", { target_id: id })
+        : await client.rpc("change_booking_status", { target_id: id, next_status: action });
       if (error) throw error;
     },
     async list(signal: AbortSignal, chatId?: string) {
@@ -85,13 +89,15 @@ export function bookingActions(booking: Booking, now = Date.now()): BookingActio
   }
   if (booking.status === "confirmed") {
     if (future) return ["cancelled"];
-    if (booking.role === "teacher" && Date.parse(booking.ends_at) <= now) return ["completed"];
+    const confirmed = booking.role === "teacher" ? booking.teacher_confirmed_at : booking.student_confirmed_at;
+    if (!confirmed && Date.parse(booking.ends_at) <= now) return ["delivered"];
   }
   return [];
 }
 
 export function bookingError(error: unknown, fallback: string) {
   const message = error && typeof error === "object" && "message" in error ? error.message : "";
+  if (message === "INSUFFICIENT_HOURS") return "Недостаточно SWITCH Hours. Для записи нужен 1 свободный час.";
   if (message === "TIME_NOT_AVAILABLE") return "Это время больше недоступно. Выберите другой интервал.";
   if (message === "SKILL_NOT_AVAILABLE") return "Навык больше недоступен для записи.";
   if (message === "SCHEDULE_CHANGED") return "Расписание изменилось в другом окне. Загрузите его снова.";
@@ -109,5 +115,9 @@ export const bookingStatuses: Record<BookingStatus, string> = {
 
 export function bookingStatusLabel(booking: Booking) {
   if (booking.status === "completed") return "Занятие завершено";
+  if (booking.status === "confirmed") {
+    if (!booking.teacher_confirmed_at && booking.student_confirmed_at) return "Ожидаем подтверждения преподавателя";
+    if (booking.teacher_confirmed_at && !booking.student_confirmed_at) return "Ожидаем подтверждения ученика";
+  }
   return bookingStatuses[booking.status];
 }

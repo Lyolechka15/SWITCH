@@ -4,12 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import { addDays, dateKey } from "../data/calendar";
 import { bookingError, bookingStatusLabel, type BookingOptions } from "../lib/bookingRepository";
 import { BookingActions, formatBookingTime } from "./BookingDetails";
+import { formatHours } from "../lib/walletRepository";
+import { useMessengerInbox } from "./MessengerState";
 import { useBookings } from "./useBookings";
 
 const clock = new Intl.DateTimeFormat("ru", { hour: "2-digit", minute: "2-digit", timeZoneName: "short" });
 
 export function ChatBookingPanel({ chatId }: { chatId: string }) {
   const state = useBookings(chatId);
+  const { wallet, walletError, refreshWallet } = useMessengerInbox();
+  const insufficient = wallet !== undefined && wallet.available_minutes < 60;
   const { repository, revision } = state;
   const [date, setDate] = useState("");
   const [today, setToday] = useState("");
@@ -85,7 +89,7 @@ export function ChatBookingPanel({ chatId }: { chatId: string }) {
       <h2>Свободное время</h2>
       <form className="feature-form" onSubmit={async event => {
         event.preventDefault();
-        if (!repository || busy || !Date.parse(start) || !options?.slots.includes(start) || !skill) return;
+        if (!repository || !wallet || walletError || busy || insufficient || !Date.parse(start) || !options?.slots.includes(start) || !skill) return;
         const current = request.current?.start === start && request.current?.skill === skill ? request.current
           : { skill, start, id: crypto.randomUUID() };
         request.current = current;
@@ -100,6 +104,7 @@ export function ChatBookingPanel({ chatId }: { chatId: string }) {
           setError(bookingError(reason, "Не удалось отправить заявку. Попробуйте снова."));
         } finally {
           state.refresh();
+          refreshWallet();
           setBusy(false);
         }
       }}>
@@ -125,7 +130,11 @@ export function ChatBookingPanel({ chatId }: { chatId: string }) {
                 <option value="">Выберите время</option>
                 {options.slots.map(slot => <option key={slot} value={slot}>{clock.format(new Date(slot))}</option>)}
               </select></label>
-              <button type="submit" className="feature-button primary-feature-button schedule-small" disabled={!skill || !start || busy}>
+              <p className="booking-cost">Стоимость · 1 SWITCH Hour<br/>Доступно · {formatHours(wallet?.available_minutes)} SWITCH Hours</p>
+              {walletError && <p role="alert">Не удалось загрузить баланс.{" "}
+                <button type="button" className="feature-button schedule-small" onClick={refreshWallet}>Повторить</button></p>}
+              {insufficient && !walletError && <p role="status">Недостаточно SWITCH Hours для записи.</p>}
+              <button type="submit" className="feature-button primary-feature-button schedule-small" disabled={!skill || !start || !wallet || walletError || busy || insufficient}>
                 {busy ? "Отправляем…" : "Отправить заявку"}
               </button></>}
           </>}

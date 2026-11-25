@@ -3,6 +3,9 @@
 import { ArrowRight, Clock3, X } from "lucide-react";
 import { useRef } from "react";
 import { demoBalance } from "../data/members";
+import { useAuth } from "./AuthState";
+import { OnlineWallet } from "./OnlineWallet";
+import { SiteLink } from "./SiteLink";
 import { ProductFrame } from "./ProductFrame";
 
 const operations = [
@@ -28,17 +31,28 @@ function OperationList({ limit = operations.length }: { limit?: number }) {
 }
 
 export function WalletView() {
+  const auth = useAuth();
+  if (auth.mode === "demo") return <DemoWallet/>;
+  return <ProductFrame title="SWITCH Hours" kicker="Время — главная валюта" className="wallet-page">
+    {auth.mode === "error" ? <p role="alert">{auth.authError}</p>
+      : !auth.sessionReady || auth.mode === "loading" ? <p role="status">Открываем кошелёк…</p>
+      : auth.client && auth.user && !auth.recovery ? <OnlineWallet key={auth.user.id} client={auth.client}/>
+        : <SiteLink href="/account" className="feature-button">Войти в аккаунт</SiteLink>}
+  </ProductFrame>;
+}
+
+function DemoWallet() {
   const history = useRef<HTMLDialogElement>(null);
 
   return <ProductFrame title="SWITCH Hours" kicker="Время — главная валюта" className="wallet-page">
     <div className="wallet-grid">
       <section className="wallet-hero wallet-balance" aria-label="Текущий баланс">
-        <p className="wallet-balance-heading">Ваш текущий баланс времени</p>
+        <p className="wallet-balance-heading">Ваш доступный баланс</p>
         <div className="wallet-balance-summary">
           <strong>{demoBalance}</strong>
           <span>SWITCH Hours</span>
         </div>
-        <p className="wallet-note">SWITCH Hours нельзя купить. Они зарабатываются через передачу знаний другим участникам платформы.</p>
+        <p className="wallet-note">SWITCH Hours используются для оплаты занятий.</p>
       </section>
       <section className="feature-panel wallet-history">
         <h2>История операций</h2>

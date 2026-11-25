@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { bookingActions, bookingError, bookingStatusLabel, type Booking, type BookingAction } from "../lib/bookingRepository";
+import { useMessengerInbox } from "./MessengerState";
 import { CatalogAvatar } from "./CatalogAvatar";
 import { SiteLink } from "./SiteLink";
 import type { useBookings } from "./useBookings";
 
 const actionLabels: Record<BookingAction, string> = {
-  confirmed: "Подтвердить", declined: "Отклонить", cancelled: "Отменить занятие", completed: "Подтвердить проведение занятия",
+  confirmed: "Подтвердить", declined: "Отклонить", cancelled: "Отменить занятие", delivered: "Подтвердить проведение занятия",
 };
 const fullTime = new Intl.DateTimeFormat("ru", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 
@@ -18,6 +19,7 @@ const detailTime = new Intl.DateTimeFormat("ru", {
 export const formatBookingTime = (start: string) => fullTime.format(new Date(start));
 
 export function BookingActions({ booking, state }: { booking: Booking; state: ReturnType<typeof useBookings> }) {
+  const { refreshWallet } = useMessengerInbox();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const actions = bookingActions(booking);
@@ -31,7 +33,7 @@ export function BookingActions({ booking, state }: { booking: Booking; state: Re
           setError("");
           try { await state.repository.status(booking.id, status); }
           catch (reason) { setError(bookingError(reason, "Не удалось изменить статус занятия.")); }
-          finally { state.refresh(); setBusy(false); }
+          finally { state.refresh(); refreshWallet(); setBusy(false); }
         }}>{actionLabels[status]}</button>)}
     </div>
     {error && <p role="alert">{error}</p>}

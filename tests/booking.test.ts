@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { addDays, bookingCalendarEntries, dateKey } from "../data/calendar";
-import { bookingActions, scheduleSchema, type Booking } from "../lib/bookingRepository";
+import { bookingActions, bookingStatusLabel, scheduleSchema, type Booking } from "../lib/bookingRepository";
 
 const booking: Booking = {
   id: "90000000-0000-4000-8000-000000000001", conversation_id: "90000000-0000-4000-8000-000000000002",
@@ -34,5 +34,16 @@ test("actions are limited by participant role, status and server interval", () =
   assert.deepEqual(bookingActions(booking, start - 1), ["cancelled"]);
   assert.deepEqual(bookingActions({ ...booking, role: "teacher" }, start - 1), ["confirmed", "declined", "cancelled"]);
   assert.deepEqual(bookingActions({ ...booking, role: "teacher", status: "confirmed" }, end - 1), []);
-  assert.deepEqual(bookingActions({ ...booking, role: "teacher", status: "confirmed" }, end), ["completed"]);
+  assert.deepEqual(bookingActions({ ...booking, role: "teacher", status: "confirmed" }, end), ["delivered"]);
+});
+
+test("both participants may confirm delivery once after the lesson", () => {
+  const end = Date.parse(booking.ends_at);
+  const finished = { ...booking, status: "confirmed" as const };
+  assert.deepEqual(bookingActions(finished, end), ["delivered"]);
+  const one = { ...finished, student_confirmed_at: new Date(end).toISOString() };
+  assert.deepEqual(bookingActions(one, end), []);
+  assert.deepEqual(bookingActions({ ...one, role: "teacher" }, end), ["delivered"]);
+  assert.equal(bookingStatusLabel(one), "Ожидаем подтверждения преподавателя");
+  assert.equal(bookingStatusLabel({ ...one, status: "completed" }), "Занятие завершено");
 });

@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { z } from "zod";
+import { useMessengerInbox } from "./MessengerState";
+import { formatHours } from "../lib/walletRepository";
 import { ownProfileName } from "../lib/profileName";
 import { skillLevels } from "../lib/skillsRepository";
 import { SkillCategoryCover } from "./SkillCategoryCover";
@@ -18,6 +20,7 @@ import { SiteLink } from "./SiteLink";
 
 export function RemoteMemberProfile() {
   const auth = useAuth();
+  const { wallet } = useMessengerInbox();
   const [member, setMember] = useState<string | null>();
   useEffect(() => {
     setMember(new URLSearchParams(window.location.search).get("member"));
@@ -73,7 +76,7 @@ export function RemoteMemberProfile() {
             </div>
           </div>
           <ProfileMetrics skills={other ? data?.rows.length : ownSkills?.userId === userId ? ownSkills?.count : undefined}
-            hours={other ? undefined : "—"}/>
+            hours={other ? undefined : formatHours(wallet?.available_minutes)}/>
         </section>
         {other && data ? <>
           {bio && <section className="feature-panel public-mentor-about">
