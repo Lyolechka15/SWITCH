@@ -501,3 +501,45 @@ button.timeline-event:hover { background: #dfc9f2; }
 .wallet-filters .feature-button { min-height: 32px; padding: 4px 8px; }
 .wallet-filters .feature-button[aria-pressed=true] { background: #eee2f6; border-color: #d6c3e7; }
 .booking-cost { color: #56386e; }
+
+.wallet-totals { grid-template-rows: auto auto; align-items: stretch; }
+.wallet-totals > div {
+  grid-row: span 2; display: grid; grid-template-rows: subgrid; align-items: start; padding: 8px 10px;
+}
+.wallet-totals > div > span { display: flex; gap: 4px; align-items: baseline; }
+.wallet-totals > div > b { align-self: end; font-size: 22px; }
+.wallet-reserve-tip { position: relative; display: inline-flex; }
+.wallet-reserve-tip button { display: inline-flex; padding: 2px; color: #705094; border: 0; background: transparent; }
+.wallet-reserve-popover {
+  position: absolute; z-index: 3; inset: auto auto 100% -54px; width: min(235px, 65vw); padding: 8px 10px;
+  color: #56386e; background: #fffcff; border: 1px solid #e2d5ec; border-radius: 10px; box-shadow: 0 6px 16px #583a7226;
+  font-size: 15px; line-height: 1.25;
+}
+.wallet-buy-actions { display: flex; justify-content: center; margin-top: 10px; }
+.wallet-buy-actions .feature-button, .wallet-weekly .feature-button { min-height: 34px; padding: 5px 10px; }
+.wallet-weekly {
+  display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 8px;
+  margin-top: 10px; padding: 8px; background: #fffcffb5; border: 1px solid #e2d5ec; border-radius: 10px;
+}
+.wallet-weekly-icon { display: grid; place-items: center; width: 32px; height: 32px; color: #705094; background: #eee2f6; border-radius: 50%; }
+.wallet-weekly h3, .wallet-weekly p { margin: 0; }
+.wallet-weekly h3 { font-size: 18px; }
+.wallet-weekly h3 span { color: #705094; white-space: nowrap; }
+.wallet-weekly p { font-size: 15px; }
+.wallet-package-dialog { width: min(475px, calc(100% - 24px)); }
+.wallet-packages { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+.wallet-package {
+  display: grid; justify-items: start; align-content: start; gap: 3px; text-align: left; padding: 9px 11px;
+  border: 1px solid #e2d5ec; border-radius: 10px; background: #fffcff; color: #56386e;
+}
+.wallet-package-dialog strong { font: inherit; font-size: 18px; font-weight: 700; }
+.wallet-package:hover, .wallet-package[aria-pressed=true] { border-color: #8c67ad; }
+.wallet-package[aria-pressed=true], .wallet-package-best { background: #f5edf9; }
+.wallet-best-label { color: #65418a; font-weight: 700; }
+.wallet-package-dialog p + p, .wallet-package-dialog .wallet-provider-status { margin-top: 8px; }
+.wallet-provider-status { margin-bottom: 0; color: #634e73; }
+
+@media (max-width: 450px) {
+  .wallet-weekly { grid-template-columns: auto minmax(0,1fr); }
+  .wallet-weekly .feature-button { grid-column: 2; justify-self: start; }
+}

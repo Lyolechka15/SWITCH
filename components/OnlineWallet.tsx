@@ -4,16 +4,17 @@ import { ArrowRight, Clock3, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { formatHours, walletFilters, walletRepository, type HourOperation, type WalletFilter } from "../lib/walletRepository";
+import { ReserveExplanation, WalletMonetization } from "./WalletMonetization";
 import { useMessengerInbox } from "./MessengerState";
 
 const descriptions = { welcome: "Приветственный бонус", reserve: "Зарезервировано", refund: "Возврат резерва",
-  spent: "Оплата занятия", earned: "Начислено за занятие" };
+  spent: "Оплата занятия", earned: "Начислено за занятие", purchase: "Покупка SWITCH Hours", ad_reward: "Еженедельный рекламный бонус" };
 const date = new Intl.DateTimeFormat("ru", { day: "numeric", month: "long", year: "numeric" });
 
 function Operations({ items }: { items: HourOperation[] }) {
   if (!items.length) return <p>Операций пока нет.</p>;
   return <ul className="operation-list wallet-operations">{items.map(item => {
-    const credit = ["welcome", "refund", "earned"].includes(item.kind);
+    const credit = ["welcome", "refund", "earned", "purchase", "ad_reward"].includes(item.kind);
     const tone = item.kind === "reserve" ? "" : credit ? "earned" : "spent";
     return <li key={item.id} className="operation">
       <span className={`operation-icon ${tone}`} aria-hidden="true"><Clock3 size={18}/></span>
@@ -75,10 +76,10 @@ export function OnlineWallet({ client }: { client: SupabaseClient }) {
         {walletError ? <p role="alert">Не удалось загрузить баланс. <button className="feature-button" onClick={refreshWallet}>Повторить</button></p>
           : <div className="wallet-balance-summary"><strong>{formatHours(wallet?.available_minutes)}</strong><span>SWITCH Hours</span></div>}
         <div className="wallet-totals">
-          <div><span>В резерве</span><b>{formatHours(wallet?.reserved_minutes)}</b></div>
+          <div><span>В резерве <ReserveExplanation/></span><b>{formatHours(wallet?.reserved_minutes)}</b></div>
           <div><span>Заработано преподаванием</span><b>{formatHours(wallet?.earned_minutes)}</b></div>
         </div>
-        <p className="wallet-note">SWITCH Hours используются для оплаты занятий.</p>
+        <WalletMonetization client={client}/>
       </section>
       <section className="feature-panel wallet-history">
         <h2>История операций</h2>

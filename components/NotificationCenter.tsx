@@ -18,6 +18,8 @@ const icons = {
   lesson_reminder: CalendarClock,
   hours_credited: Wallet,
   hours_welcome: Wallet,
+  hours_purchase: Wallet,
+  hours_ad_reward: Wallet,
   hours_returned: Wallet,
   lesson_confirmation_required: CalendarClock,
   hours_debited: Clock3,

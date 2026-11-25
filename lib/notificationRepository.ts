@@ -6,7 +6,7 @@ const notificationRow = z.object({
   event_type: z.enum([
     "new_message", "booking_created", "booking_confirmed", "booking_declined", "booking_completed", "booking_cancelled", "lesson_reminder",
     "hours_credited", "hours_debited", "review_received", "system",
-    "hours_welcome", "hours_returned", "lesson_confirmation_required",
+    "hours_welcome", "hours_returned", "lesson_confirmation_required", "hours_purchase", "hours_ad_reward",
   ]),
   related_id: z.string().uuid().nullable(),
   title: z.string(),
@@ -17,7 +17,7 @@ const notificationRow = z.object({
 export type Notification = z.infer<typeof notificationRow>;
 
 export function notificationHref(item: Pick<Notification, "event_type" | "related_id">) {
-  if (["hours_welcome"].includes(item.event_type)) return "/wallet";
+  if (["hours_welcome", "hours_purchase", "hours_ad_reward"].includes(item.event_type)) return "/wallet";
   if (!item.related_id) return undefined;
   switch (item.event_type) {
     case "new_message": return `/messages?conversation=${encodeURIComponent(item.related_id)}`;
