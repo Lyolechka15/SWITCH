@@ -1,0 +1,54 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod";
+
+const notificationRow = z.object({
+  id: z.string().uuid(),
+  event_type: z.enum([
+    "new_message", "booking_created", "booking_confirmed", "booking_cancelled", "lesson_reminder",
+    "hours_credited", "hours_debited", "review_received", "system",
+  ]),
+  related_id: z.string().uuid().nullable(),
+  title: z.string(),
+  body: z.string(),
+  created_at: z.string(),
+  read_at: z.string().nullable(),
+});
+export type Notification = z.infer<typeof notificationRow>;
+
+export function notificationHref(item: Pick<Notification, "event_type" | "related_id">) {
+  if (!item.related_id) return undefined;
+  switch (item.event_type) {
+    case "new_message": return `/messages?conversation=${encodeURIComponent(item.related_id)}`;
+    case "booking_created":
+    case "booking_confirmed":
+    case "booking_cancelled":
+    case "lesson_reminder": return "/calendar";
+    case "hours_credited":
+    case "hours_debited": return "/wallet";
+    case "review_received": return "/ratings";
+    default: return undefined;
+  }
+}
+
+export function notificationRepository(client: SupabaseClient) {
+  return {
+    async list(unreadOnly: boolean, limit: number, signal: AbortSignal) {
+      let feed = client.from("notifications").select("id,event_type,related_id,title,body,created_at,read_at");
+      if (unreadOnly) feed = feed.is("read_at", null);
+      const { data, error } = await feed.order("created_at", { ascending: false }).order("id", { ascending: false })
+        .limit(limit).abortSignal(signal);
+      if (error) throw error;
+      return notificationRow.array().parse(data);
+    },
+    async unread(signal: AbortSignal) {
+      const { count, error } = await client.from("notifications").select("id", { count: "exact", head: true })
+        .is("read_at", null).abortSignal(signal);
+      if (error) throw error;
+      return z.number().int().nonnegative().parse(count);
+    },
+    async markRead(id?: string) {
+      const { error } = await client.rpc("mark_notifications_read", id ? { notification_id: id } : {});
+      if (error) throw error;
+    },
+  };
+}

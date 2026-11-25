@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MessengerProvider } from "../components/MessengerState";
 import { AuthProvider } from "../components/AuthState";
 import { siteHref } from "../components/siteRoutes";
 import "./globals.css";
@@ -30,7 +31,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ru">
-      <body className="antialiased"><AuthProvider>{children}</AuthProvider></body>
+      <body className="antialiased"><AuthProvider><MessengerProvider>{children}</MessengerProvider></AuthProvider></body>
     </html>
   );
 }

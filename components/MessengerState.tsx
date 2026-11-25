@@ -1,0 +1,64 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { messengerRepository, type ChatSummary } from "../lib/messengerRepository";
+import { useAuth } from "./AuthState";
+
+type Inbox = {
+  rows: ChatSummary[];
+  loading: boolean;
+  error: boolean;
+  revision: number;
+  notificationRevision: number;
+  refresh: () => void;
+};
+const Context = createContext<Inbox>({ rows: [], loading: false, error: false, revision: 0, notificationRevision: 0, refresh() {} });
+
+export function MessengerProvider({ children }: { children: ReactNode }) {
+  const { user, client, sessionReady, recovery } = useAuth();
+  if (!user || !client || !sessionReady || recovery) return children;
+  return <OnlineInbox key={user.id} client={client} userId={user.id}>{children}</OnlineInbox>;
+}
+
+function OnlineInbox({ client, userId, children }: { client: SupabaseClient; userId: string; children: ReactNode }) {
+  const repository = useMemo(() => messengerRepository(client), [client]);
+  const [inbox, setInbox] = useState({ rows: [] as ChatSummary[], loading: true, error: false });
+  const [revision, setRevision] = useState(0);
+  const [notificationRevision, setNotificationRevision] = useState(0);
+  const refresh = useCallback(() => setRevision(value => value + 1), []);
+
+  useEffect(() => {
+    const refreshNotifications = () => setNotificationRevision(value => value + 1);
+    const synchronize = () => { refresh(); refreshNotifications(); };
+    const channel = client.channel("switch-chat:" + userId, { config: { private: true } })
+      .on("broadcast", { event: "chat_changed" }, refresh)
+      .on("broadcast", { event: "notification_changed" }, refreshNotifications)
+      .subscribe(status => { if (status === "SUBSCRIBED") synchronize(); });
+    const timer = window.setInterval(synchronize, 20_000);
+    window.addEventListener("online", synchronize);
+    window.addEventListener("focus", synchronize);
+    return () => {
+      void client.removeChannel(channel);
+      clearInterval(timer);
+      window.removeEventListener("online", synchronize);
+      window.removeEventListener("focus", synchronize);
+    };
+  }, [client, userId, refresh]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void repository.inbox(controller.signal).then(rows => {
+      if (!controller.signal.aborted) setInbox({ rows, loading: false, error: false });
+    }).catch(() => {
+      if (!controller.signal.aborted) setInbox(current => ({ ...current, loading: false, error: true }));
+    });
+    return () => controller.abort();
+  }, [repository, revision]);
+
+  return <Context.Provider value={{ ...inbox, refresh, revision, notificationRevision }}>{children}</Context.Provider>;
+}
+
+export function useMessengerInbox() {
+  return useContext(Context);
+}

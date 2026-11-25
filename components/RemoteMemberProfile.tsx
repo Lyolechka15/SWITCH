@@ -7,6 +7,7 @@ import { skillLevels } from "../lib/skillsRepository";
 import { SkillCategoryCover } from "./SkillCategoryCover";
 import { catalogRepository } from "../lib/catalogRepository";
 import { ProfileMetrics } from "./ProfileMetrics";
+import { MessageMentorButton } from "./MessageMentorButton";
 import { usePublicCatalog } from "./usePublicCatalog";
 import { useAuth } from "./AuthState";
 import { MemberAvatar } from "./MemberAvatar";
@@ -68,6 +69,7 @@ export function RemoteMemberProfile() {
               <h2>{name}</h2>
               {location && <p className="member-location">{location}</p>}
               {own?.bio && <p className="member-bio">{own.bio}</p>}
+              {other && mentorId && <MessageMentorButton key={mentorId} mentorId={mentorId}/>}
             </div>
           </div>
           <ProfileMetrics skills={other ? data?.rows.length : ownSkills?.userId === userId ? ownSkills?.count : undefined}

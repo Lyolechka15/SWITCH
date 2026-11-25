@@ -1,3 +1,4 @@
-import { MessagesPage } from "../../components/PrototypePages";
+import { MessengerView } from "../../components/MessengerView";
+
 export const dynamic = "force-static";
-export default MessagesPage;
+export default MessengerView;
