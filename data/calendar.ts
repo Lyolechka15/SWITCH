@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Booking } from "../lib/bookingRepository";
 import { localStore } from "../lib/localStore";
 
 export function dateKey(date: Date): string {
@@ -44,7 +45,6 @@ export const calendarEventSchema = z.object({
 export type CalendarEvent = z.infer<typeof calendarEventSchema>;
 export const calendarStore = localStore("switch.calendar.v1", z.array(calendarEventSchema), []);
 
-// A future messenger integration can supply read-only entries through this boundary.
 export type ScheduledLesson = Omit<CalendarEvent, "kind"> & { conversationId: string };
 export type CalendarEntry = CalendarEvent & { source: "personal" | "conversation" };
 export function calendarEntries(personal: CalendarEvent[], lessons: readonly ScheduledLesson[]): CalendarEntry[] {
@@ -78,4 +78,27 @@ export function placeDayEvents(events: CalendarEntry[]) {
   }
   finishGroup();
   return placed;
+}
+
+export function bookingCalendarEntries(bookings: readonly Booking[]): ScheduledLesson[] {
+  const entries: ScheduledLesson[] = [];
+  for (const booking of bookings) {
+    if (booking.status === "cancelled" || booking.status === "declined") continue;
+    const start = new Date(booking.starts_at);
+    const end = new Date(booking.ends_at);
+    for (let day = addDays(start, 0); day < end; day = addDays(day, 1)) {
+      const next = addDays(day, 1);
+      const from = new Date(Math.max(day.getTime(), start.getTime()));
+      const to = new Date(Math.min(next.getTime(), end.getTime()));
+      const wallStart = from.getHours() * 60 + from.getMinutes();
+      const wallEnd = to >= next ? 1440 : to.getHours() * 60 + to.getMinutes();
+      const duration = wallEnd > wallStart ? wallEnd - wallStart
+        : Math.min(1440 - wallStart, (to.getTime() - from.getTime()) / 60_000);
+      entries.push({
+        id: booking.id, date: dateKey(day), title: booking.skill_title, start: wallStart,
+        duration, conversationId: booking.conversation_id,
+      });
+    }
+  }
+  return entries;
 }

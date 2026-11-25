@@ -4,7 +4,7 @@ import { z } from "zod";
 const notificationRow = z.object({
   id: z.string().uuid(),
   event_type: z.enum([
-    "new_message", "booking_created", "booking_confirmed", "booking_cancelled", "lesson_reminder",
+    "new_message", "booking_created", "booking_confirmed", "booking_declined", "booking_completed", "booking_cancelled", "lesson_reminder",
     "hours_credited", "hours_debited", "review_received", "system",
   ]),
   related_id: z.string().uuid().nullable(),
@@ -22,7 +22,9 @@ export function notificationHref(item: Pick<Notification, "event_type" | "relate
     case "booking_created":
     case "booking_confirmed":
     case "booking_cancelled":
-    case "lesson_reminder": return "/calendar";
+    case "booking_declined":
+    case "booking_completed":
+    case "lesson_reminder": return `/calendar?booking=${encodeURIComponent(item.related_id)}`;
     case "hours_credited":
     case "hours_debited": return "/wallet";
     case "review_received": return "/ratings";

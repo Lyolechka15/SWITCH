@@ -11,9 +11,11 @@ type Inbox = {
   error: boolean;
   revision: number;
   notificationRevision: number;
+  bookingRevision: number;
+  refreshBookings: () => void;
   refresh: () => void;
 };
-const Context = createContext<Inbox>({ rows: [], loading: false, error: false, revision: 0, notificationRevision: 0, refresh() {} });
+const Context = createContext<Inbox>({ rows: [], loading: false, error: false, revision: 0, notificationRevision: 0, bookingRevision: 0, refreshBookings() {}, refresh() {} });
 
 export function MessengerProvider({ children }: { children: ReactNode }) {
   const { user, client, sessionReady, recovery } = useAuth();
@@ -26,14 +28,17 @@ function OnlineInbox({ client, userId, children }: { client: SupabaseClient; use
   const [inbox, setInbox] = useState({ rows: [] as ChatSummary[], loading: true, error: false });
   const [revision, setRevision] = useState(0);
   const [notificationRevision, setNotificationRevision] = useState(0);
+  const [bookingRevision, setBookingRevision] = useState(0);
+  const refreshBookings = useCallback(() => setBookingRevision(value => value + 1), []);
   const refresh = useCallback(() => setRevision(value => value + 1), []);
 
   useEffect(() => {
     const refreshNotifications = () => setNotificationRevision(value => value + 1);
-    const synchronize = () => { refresh(); refreshNotifications(); };
+    const synchronize = () => { refresh(); refreshNotifications(); refreshBookings(); };
     const channel = client.channel("switch-chat:" + userId, { config: { private: true } })
       .on("broadcast", { event: "chat_changed" }, refresh)
       .on("broadcast", { event: "notification_changed" }, refreshNotifications)
+      .on("broadcast", { event: "booking_changed" }, refreshBookings)
       .subscribe(status => { if (status === "SUBSCRIBED") synchronize(); });
     const timer = window.setInterval(synchronize, 20_000);
     window.addEventListener("online", synchronize);
@@ -44,7 +49,7 @@ function OnlineInbox({ client, userId, children }: { client: SupabaseClient; use
       window.removeEventListener("online", synchronize);
       window.removeEventListener("focus", synchronize);
     };
-  }, [client, userId, refresh]);
+  }, [client, userId, refresh, refreshBookings]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -56,7 +61,7 @@ function OnlineInbox({ client, userId, children }: { client: SupabaseClient; use
     return () => controller.abort();
   }, [repository, revision]);
 
-  return <Context.Provider value={{ ...inbox, refresh, revision, notificationRevision }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ ...inbox, refresh, revision, notificationRevision, bookingRevision, refreshBookings }}>{children}</Context.Provider>;
 }
 
 export function useMessengerInbox() {

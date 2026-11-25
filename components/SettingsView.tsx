@@ -7,6 +7,7 @@ import {
   type NotificationSettings, type NotificationType, type Profile,
 } from "../data/account";
 import { skills } from "../data/catalog";
+import { ScheduleSettings } from "./ScheduleSettings";
 import { SettingsSignOut } from "./SettingsSignOut";
 import { useAuth } from "./AuthState";
 import { RemoteProfileSettings } from "./RemoteProfileSettings";
@@ -171,7 +172,7 @@ export function SettingsView() {
         {auth.recovery ? "Завершить восстановление пароля" : "Войти в аккаунт"}
       </SiteLink>
       : auth.profileError ? <><p role="alert">{auth.profileError}</p><button className="feature-button" onClick={auth.retryProfile}>Повторить</button></>
-      : auth.profile ? <RemoteProfileSettings key={auth.profile.id} profile={auth.profile}/>
+      : auth.profile ? <div key={auth.profile.id}><RemoteProfileSettings profile={auth.profile}/><ScheduleSettings/></div>
       : <p role="status">Загружаем профиль из Supabase…</p>}
     {auth.user && (!auth.profile || auth.profileError || auth.recovery) && <SettingsSignOut/>}
   </ProductFrame>;

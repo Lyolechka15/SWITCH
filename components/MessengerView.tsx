@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { historyPageSize, mergeMessages, messengerRepository, type ChatMessage, type ChatSummary } from "../lib/messengerRepository";
 import { useAuth } from "./AuthState";
+import { ChatBookingPanel } from "./ChatBookingPanel";
 import { CatalogAvatar } from "./CatalogAvatar";
 import { useMessengerInbox } from "./MessengerState";
 import { ProductFrame } from "./ProductFrame";
@@ -66,7 +67,10 @@ function Mailbox({ client, userId }: { client: SupabaseClient; userId: string })
         </button>)}
       </div>
     </aside>
-    {chat ? <Conversation key={chat.conversation_id} client={client} chat={chat} userId={userId} back={() => select(null)}/>
+    {chat ? <>
+      <Conversation key={chat.conversation_id} client={client} chat={chat} userId={userId} back={() => select(null)}/>
+      <ChatBookingPanel key={chat.conversation_id} chatId={chat.conversation_id}/>
+    </>
       : <section className="feature-panel empty-thread">{active && !inbox.loading && !inbox.error
         ? "Диалог не найден." : "Выберите диалог, чтобы открыть переписку."}</section>}
   </div>;

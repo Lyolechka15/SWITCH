@@ -13,6 +13,8 @@ const icons = {
   booking_created: CalendarPlus,
   booking_confirmed: CalendarCheck,
   booking_cancelled: CalendarX,
+  booking_declined: CalendarX,
+  booking_completed: CalendarCheck,
   lesson_reminder: CalendarClock,
   hours_credited: Wallet,
   hours_debited: Clock3,
