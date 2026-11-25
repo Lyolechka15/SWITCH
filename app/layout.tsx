@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AuthProvider } from "../components/AuthState";
 import { siteHref } from "../components/siteRoutes";
 import "./globals.css";
 import "./v02.css";
@@ -29,7 +30,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ru">
-      <body className="antialiased">{children}</body>
+      <body className="antialiased"><AuthProvider>{children}</AuthProvider></body>
     </html>
   );
 }

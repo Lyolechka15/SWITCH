@@ -7,6 +7,9 @@ import {
   type NotificationSettings, type NotificationType, type Profile,
 } from "../data/account";
 import { skills } from "../data/catalog";
+import { SettingsSignOut } from "./SettingsSignOut";
+import { useAuth } from "./AuthState";
+import { RemoteProfileSettings } from "./RemoteProfileSettings";
 import { MemberAvatar } from "./MemberAvatar";
 import { ProductFrame } from "./ProductFrame";
 import { SiteLink } from "./SiteLink";
@@ -138,7 +141,6 @@ function NotificationPanel({ value, save }: { value: NotificationSettings; save:
 
   return <section className="feature-panel settings-panel">
     <h2><Bell size={22}/> Уведомления</h2>
-    <p className="local-note">Предпочтения сохраняются в этом браузере. Отправка уведомлений пока не подключена.</p>
     <label className="notification-row master-toggle">Включить уведомления
       <input type="checkbox" role="switch" checked={value.enabled}
         onChange={event => update({ ...value, enabled: event.target.checked })}/>
@@ -159,6 +161,23 @@ function NotificationPanel({ value, save }: { value: NotificationSettings; save:
 }
 
 export function SettingsView() {
+  const auth = useAuth();
+  if (auth.mode === "demo") return <DemoSettingsView/>;
+
+  return <ProductFrame title="Настройки" kicker="Ваше пространство" className="switch-settings">
+    {auth.mode === "loading" || (auth.mode === "real" && !auth.sessionReady) ? <p role="status">Открываем настройки…</p>
+      : auth.mode === "error" ? <p role="alert">{auth.authError}</p>
+      : !auth.user || auth.recovery ? <SiteLink href="/account" className="feature-button">
+        {auth.recovery ? "Завершить восстановление пароля" : "Войти в аккаунт"}
+      </SiteLink>
+      : auth.profileError ? <><p role="alert">{auth.profileError}</p><button className="feature-button" onClick={auth.retryProfile}>Повторить</button></>
+      : auth.profile ? <RemoteProfileSettings key={auth.profile.id} profile={auth.profile}/>
+      : <p role="status">Загружаем профиль из Supabase…</p>}
+    {auth.user && (!auth.profile || auth.profileError || auth.recovery) && <SettingsSignOut/>}
+  </ProductFrame>;
+}
+
+function DemoSettingsView() {
   const profile = useLocalRecord(profileStore);
   const notifications = useLocalRecord(notificationStore);
 

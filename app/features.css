@@ -158,7 +158,7 @@ button.timeline-event:hover { background: #dfc9f2; }
 
 /* Compact balance, with existing history styles left in place. */
 .wallet-hero.wallet-balance { background: linear-gradient(135deg,#fcf7ff,#eadcf7); border: 1px solid #e3d3ee; border-radius: 18px; box-shadow: 0 10px 30px #8358ae1b; padding: clamp(16px, 3vw, 25px); color: #573a74; }
-.wallet-balance strong { font-size: clamp(88px, 8vw, 108px); line-height: 1; font-variant-numeric: lining-nums; text-shadow: 0 0 24px #ae88d94d; }
+.wallet-balance-summary > strong { font-size: clamp(88px, 8vw, 108px); line-height: 1; font-variant-numeric: lining-nums; text-shadow: 0 0 24px #ae88d94d; }
 .wallet-balance p, .wallet-balance span { margin: 0; color: #654d75; }
 
 @media (max-width: 720px) {
@@ -245,15 +245,100 @@ button.timeline-event:hover { background: #dfc9f2; }
 
 @media (max-width: 720px) {
   .wallet-grid { grid-template-columns: minmax(0,1fr); }
-  .wallet-balance strong { font-size: clamp(68px, 16vw, 88px); }
+  .wallet-balance-summary > strong { font-size: clamp(68px, 16vw, 88px); }
 }
 @media (max-width: 470px) {
   .podium-stage { --podium-start: 224px; --podium-third: 242px; --podium-second: 270px; --podium-first: 300px; }
 }
 @media (max-width: 360px) {
-  body:has(.wallet-page,.member-page,.ratings-page) .app-header { gap: 12px; padding-inline: 12px; }
+  body:has(.wallet-page,.member-page,.ratings-page,.switch-settings,.catalog-page-v3) .app-header { gap: 12px; padding-inline: 12px; }
   .podium-place { gap: 5px; padding: 11px 5px; }
   .podium-place svg { width: 19px; height: 19px; }
   .podium-place .member-avatar { width: 34px; height: 34px; }
   .podium-place span, .podium-place b { line-height: 1.12; }
 }
+
+.account-card .feature-tabs { margin-bottom: 14px; }
+.account-actions { margin-top: 16px; }
+.account-card [role=alert] { color: #963758; }
+.account-user-name { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feature-form .profile-listing { display: flex; align-items: center; gap: 8px; }
+.feature-form .profile-listing input { accent-color: #7851a6; }
+.account-avatar-image { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.avatar-settings { width: fit-content; max-width: 100%; }
+.avatar-settings .photo-editor .member-avatar { width: 84px; height: 84px; }
+.avatar-settings > p, .settings-signout { margin-top: 14px; }
+.avatar-crop { display: grid; gap: 12px; margin-top: 16px; }
+.avatar-crop canvas { display: block; max-width: 100%; height: auto; border-radius: 12px; }
+.avatar-crop input[type=range] { width: 100%; accent-color: #7851a6; }
+.online-skills-list { list-style: none; margin: 0 0 12px; padding: 0; }
+.online-skills-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #eee5f2; overflow-wrap: anywhere; }
+
+.settings-panels.online-profile-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+.online-settings-side { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.online-settings-side .avatar-settings { width: 100%; }
+.online-settings-side .member-skill-grid {
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 0;
+}
+.online-settings-side .settings-signout { margin-top: auto; }
+.settings-signout .feature-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.online-settings-side .settings-signout .feature-button { width: 100%; }
+.settings-signout svg { flex: none; }
+
+.own-member-hero { align-items: center; }
+.own-member-hero .member-identity { align-items: center; gap: clamp(16px, 3vw, 28px); }
+.own-member-hero .member-identity > div:last-child { min-width: 0; }
+.own-member-hero .member-avatar { width: 196px; height: 196px; font-size: 56px; }
+.own-member-hero h2 { font-size: clamp(32px, 4.2vw, 54px); margin-bottom: 6px; }
+.own-member-hero .member-bio { margin-top: 12px; }
+.member-page .member-skill-grid { align-items: stretch; }
+
+@media (max-width: 930px) {
+  .own-member-hero .member-avatar { width: 148px; height: 148px; font-size: 42px; }
+}
+@media (max-width: 720px) {
+  .settings-panels.online-profile-fields { grid-template-columns: minmax(0, 1fr); }
+  .own-member-hero .member-identity { text-align: center; }
+  .own-member-hero .member-location { justify-content: center; }
+  .own-member-hero .member-avatar { width: 128px; height: 128px; font-size: 36px; }
+}
+
+.catalog-controls.online-catalog-controls { grid-template-columns: minmax(0, 1fr) auto; }
+.online-skill-card { display: flex; flex-direction: column; }
+.online-skill-card .skill-card-content { display: flex; flex: 1; flex-direction: column; align-items: flex-start; }
+.online-skill-card .skill-card-content > a { margin-top: auto; }
+.online-skill-card h3, .online-teacher-card h3, .online-mentor-skills { overflow-wrap: anywhere; }
+.online-skill-info { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; }
+.online-skill-card .member-avatar { width: 60px; height: 60px; font-size: 23px; }
+.online-skill-card .skill-level { width: fit-content; }
+.category-skill-cover { background: var(--skill-illustration-background, #eee3f6); }
+.catalog-layout .skills-v3.grid > .online-skill-card:only-child { max-width: 380px; }
+.catalog-layout .skills-v3.list > .online-skill-card:only-child { max-width: 680px; }
+.online-teacher-card { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.online-teacher-card .card-actions { margin-top: auto; }
+.online-mentor-skills { margin: 0; padding-inline-start: 20px; }
+.public-member-hero { align-items: center; }
+.public-member-hero .member-identity { align-items: center; }
+.public-member-hero .member-avatar { width: 132px; height: 132px; font-size: 42px; }
+.public-member-hero h2 { overflow-wrap: anywhere; font-size: clamp(30px, 4vw, 46px); }
+.public-message-button { display: inline-flex; gap: 8px; align-items: center; }
+.public-message-button svg { flex: none; }
+.public-mentor-about, .public-mentor-skills { margin-top: 18px; }
+.public-mentor-about .member-bio { overflow-wrap: anywhere; }
+.public-mentor-skills .skill-card-v3:only-child { max-width: 380px; }
+
+@media (max-width: 470px) {
+  .public-member-hero .member-identity { text-align: center; }
+  .public-member-hero .member-avatar { width: 108px; height: 108px; font-size: 34px; }
+}
+
+@media (max-width: 620px) {
+  .catalog-controls.online-catalog-controls { grid-template-columns: minmax(0, 1fr); }
+}
+
+.profile-metrics > :is(div, a:not(.feature-button)) { min-height: 44px; }
+.profile-metrics svg { flex: none; }

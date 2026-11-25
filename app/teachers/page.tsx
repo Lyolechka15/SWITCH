@@ -1,3 +1,3 @@
-import { TeachersPage } from "../../components/PrototypePages";
-export const dynamic = "force-static";
-export default TeachersPage;
+import { TeachersView } from "../../components/TeachersView";
+
+export default TeachersView;

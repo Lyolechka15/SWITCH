@@ -1,10 +1,13 @@
 "use client";
 
-import { BookOpen, Clock3, MapPin, MessageCircle, Star } from "lucide-react";
+import { BookOpen, MapPin } from "lucide-react";
 import { useEffect, useState } from "react";
 import { profileStore } from "../data/account";
 import { currentMemberId, demoBalance, teachers } from "../data/members";
+import { useAuth } from "./AuthState";
+import { RemoteMemberProfile } from "./RemoteMemberProfile";
 import { MemberAvatar } from "./MemberAvatar";
+import { ProfileMetrics } from "./ProfileMetrics";
 import { ProductFrame } from "./ProductFrame";
 import { SiteLink } from "./SiteLink";
 import { useLocalRecord } from "./useLocalRecord";
@@ -18,6 +21,10 @@ function ProfileSkills({ title, skills }: { title: string; skills: readonly stri
 }
 
 export function MemberProfile() {
+  return useAuth().mode === "demo" ? <DemoMemberProfile/> : <RemoteMemberProfile/>;
+}
+
+function DemoMemberProfile() {
   const { value: own } = useLocalRecord(profileStore);
   const [owner, setOwner] = useState<string | null>(null);
 
@@ -30,30 +37,28 @@ export function MemberProfile() {
   const title = me ? "Мой профиль" : "Профиль участника";
   const profile = me ? own : teacher && { ...teacher, photo: null, teaching: [teacher.skill] };
 
+  const location = profile && [profile.city, profile.age != null ? new Intl.NumberFormat("ru", {
+    style: "unit", unit: "year", unitDisplay: "long",
+  }).format(profile.age) : null].filter(Boolean).join(" · ");
+
   return <ProductFrame title={title} kicker="Личная траектория" className="member-page">
     {owner === null ? <p role="status">Открываем профиль…</p>
       : !profile ? <p>Участник не найден. <SiteLink href="/teachers">К преподавателям</SiteLink></p>
       : <>
         <p className="local-note">{me ? "Демонстрационные показатели. Ваши изменения хранятся в этом браузере." : "Демонстрационный профиль преподавателя."}</p>
-        <section className="feature-panel member-hero">
+        <section className={me ? "feature-panel member-hero own-member-hero" : "feature-panel member-hero"}>
           <div className="member-identity">
             <MemberAvatar name={profile.fullName} photo={profile.photo}/>
             <div>
               <h2>{profile.fullName}</h2>
-              <p className="member-location">
+              {me ? location && <p className="member-location">{location}</p> : <p className="member-location">
                 {profile.city && <span><MapPin size={16}/>{profile.city}</span>}
                 {profile.age !== null && <span>Возраст · {profile.age}</span>}
-              </p>
+              </p>}
               {profile.bio && <p className="member-bio">{profile.bio}</p>}
             </div>
           </div>
-          <aside className="member-metrics" aria-label="Показатели участника">
-            <div><span>SWITCH Level</span><strong>{me ? "06" : String(teacher?.switchLevel).padStart(2, "0")}</strong></div>
-            {me ? <SiteLink href="/wallet"><span><Clock3 size={17}/> SWITCH Hours</span><strong>{demoBalance}</strong></SiteLink>
-              : <div><span><Clock3 size={17}/> SWITCH Hours</span><strong>{teacher?.balance}</strong></div>}
-            <div><span><Star size={17}/> Рейтинг</span><strong>{(teacher?.rating ?? 4.9).toFixed(1)}</strong></div>
-            {!me && <SiteLink href={`/messages?member=${teacher?.id}`} className="feature-button primary-feature-button"><MessageCircle size={16}/> Написать</SiteLink>}
-          </aside>
+          <ProfileMetrics skills={profile.teaching.length} hours={me ? demoBalance : undefined}/>
         </section>
         <div className="member-skill-grid">
           <ProfileSkills title="Я могу научить" skills={profile.teaching}/>

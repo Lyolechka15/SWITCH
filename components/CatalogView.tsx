@@ -3,6 +3,13 @@
 import { ArrowRight, ChevronDown, Grid2X2, Heart, List, Search, SlidersHorizontal, Star, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { catalogCategories, skills } from "../data/catalog";
+import { filterPublicSkills } from "../lib/catalogRepository";
+import { skillLevels } from "../lib/skillsRepository";
+import { useAuth } from "./AuthState";
+import { SkillCategoryCover } from "./SkillCategoryCover";
+import { CatalogAvatar } from "./CatalogAvatar";
+import { usePublicCatalog } from "./usePublicCatalog";
+import { CatalogState } from "./CatalogState";
 import { AppShell } from "./AppShell";
 import { SiteLink } from "./SiteLink";
 import { siteHref } from "./siteRoutes";
@@ -20,6 +27,12 @@ const sortOptions = {
 };
 
 export function CatalogView() {
+  const auth = useAuth();
+  const demo = auth.mode === "demo";
+  const catalog = usePublicCatalog(!demo);
+  const data = catalog.result && "rows" in catalog.result ? catalog.result : undefined;
+  const categories = demo ? catalogCategories : ["Все", ...(data?.categories.map(category => category.title) ?? [])];
+  const categoryNames = new Map(data?.categories.map(category => [category.code, category.title]));
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState(defaults);
@@ -29,7 +42,7 @@ export function CatalogView() {
   const [favourites, setFavourites] = useState<string[]>([]);
 
   const search = query.trim().toLowerCase();
-  const shown = skills.filter(skill =>
+  const shown = (demo ? skills : []).filter(skill =>
     `${skill.title} ${skill.category}`.toLowerCase().includes(search)
     && Object.entries(filters).every(([key, value]) => {
       const field = key as keyof typeof filters;
@@ -37,6 +50,13 @@ export function CatalogView() {
     })
   ).sort((a, b) => sort === "rating" ? b.rating - a.rating
     : sort === "teachers" ? b.teachers - a.teachers : b.reviews - a.reviews);
+
+  const publicResults = filterPublicSkills(data?.rows ?? [], query,
+    data?.categories.find(category => category.title === filters.category)?.code,
+    filters.level === "Для начинающих" ? "beginner" : filters.level === "Средний" ? "intermediate"
+      : filters.level === "Продвинутый" ? "advanced" : "",
+  ).sort((a, b) => a.title.localeCompare(b.title, "ru"));
+  const resultCount = demo ? shown.length : publicResults.length;
 
   const openFilters = () => {
     setDraft(filters);
@@ -50,24 +70,24 @@ export function CatalogView() {
           <p className="switch-kicker">КАТАЛОГ НАВЫКОВ</p>
           <h1>Найдите навык,<br/>который хотите <em>освоить</em></h1>
           <p>Выберите направление или найдите конкретный навык.</p>
-          <div className="catalog-controls">
+          <div className={demo ? "catalog-controls" : "catalog-controls online-catalog-controls"}>
             <label className="catalog-search">
               <Search size={18} aria-hidden="true"/>
               <input aria-label="Поиск навыков" value={query} onChange={event => setQuery(event.target.value)}
-                placeholder="Например: Python, английский, дизайн..." />
+                placeholder={demo ? "Например: Python, английский, дизайн..." : "Навык или имя наставника…"} />
             </label>
             <button type="button" className="catalog-filter-trigger" aria-haspopup="dialog" onClick={openFilters}>
               <SlidersHorizontal size={16}/> Фильтры
             </button>
-            <div className="catalog-sort">
+            {demo && <div className="catalog-sort">
               <select value={sort} onChange={event => setSort(event.target.value as keyof typeof sortOptions)} aria-label="Сортировка">
                 {Object.entries(sortOptions).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
               </select>
               <ChevronDown size={16} aria-hidden="true"/>
-            </div>
+            </div>}
           </div>
           <div className="category-chips" role="group" aria-label="Категории навыков">
-            {catalogCategories.map(category => (
+            {categories.map(category => (
               <button type="button" key={category} aria-pressed={filters.category === category}
                 className={filters.category === category ? "selected" : ""}
                 onClick={() => setFilters(current => ({ ...current, category }))}>
@@ -78,8 +98,24 @@ export function CatalogView() {
         </section>
 
         <section className="catalog-layout" aria-label="Результаты поиска">
-          <p className="catalog-count" role="status">Навыков найдено: {shown.length}</p>
+          {(demo || data) ? <p className="catalog-count" role="status">Навыков найдено: {resultCount}</p>
+            : <CatalogState catalog={catalog}/>}
           <div className={`skills-v3 ${view}`}>
+            {publicResults.map(skill => <article className="skill-card-v3 online-skill-card" key={skill.skill_id}>
+              <SkillCategoryCover category={skill.category_code}/>
+              <div className="skill-card-content">
+                <div className="online-skill-info">
+                  <div>
+                    <span className="skill-badge">{categoryNames.get(skill.category_code) ?? skill.category_code}</span>
+                    <h3>{skill.title}</h3>
+                    <p className="skill-details">{skill.display_name}</p>
+                    <p className="skill-level">{skillLevels[skill.level]}</p>
+                  </div>
+                  <CatalogAvatar name={skill.display_name} path={skill.avatar_path}/>
+                </div>
+                <SiteLink href={`/profile?member=${skill.user_id}`}>Профиль наставника <ArrowRight size={16}/></SiteLink>
+              </div>
+            </article>)}
             {shown.map(skill => {
               const Icon = skill.icon;
               const favourite = favourites.includes(skill.id);
@@ -111,7 +147,7 @@ export function CatalogView() {
               );
             })}
           </div>
-          {shown.length === 0 && <div className="catalog-empty">По этим фильтрам пока нет навыков. Попробуйте сбросить часть условий.</div>}
+          {(demo || data) && resultCount === 0 && <div className="catalog-empty">По этим фильтрам пока нет навыков. Попробуйте сбросить часть условий.</div>}
         </section>
 
         <dialog className="catalog-dialog" ref={dialog} aria-labelledby="catalog-dialog-title">
@@ -127,11 +163,11 @@ export function CatalogView() {
             <label className="catalog-dialog-category">
               Категория
               <select value={draft.category} onChange={event => setDraft(current => ({ ...current, category: event.target.value }))}>
-                {catalogCategories.map(category => <option key={category}>{category}</option>)}
+                {categories.map(category => <option key={category}>{category}</option>)}
               </select>
             </label>
             <div className="catalog-dialog-groups">
-              {filterGroups.map(({ key, title, items }) => (
+              {filterGroups.filter(group => demo || group.key === "level").map(({ key, title, items }) => (
                 <fieldset className="catalog-filter-group" key={key}>
                   <legend>{title}</legend>
                   {items.map(item => (
