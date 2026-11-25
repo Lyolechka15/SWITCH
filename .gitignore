@@ -22,6 +22,9 @@
 # misc
 .DS_Store
 *.pem
+*.key
+*.p12
+*.dump
 
 # debug
 npm-debug.log*
@@ -31,6 +34,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!/.env.example
 !server/.env.example
 
 # vercel
@@ -46,5 +50,7 @@ next-env.d.ts
 /.codex/
 /outputs/
 /work/
+/vite.config.backup.ts
+/backups/
 
 Icon?

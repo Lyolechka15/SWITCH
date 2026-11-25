@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { siteHref, siteRoute } from "../components/siteRoutes";
 
 const routes = [
-  "/", "/account", "/achievements", "/calendar", "/catalog", "/messages",
+  "/", "/account", "/calendar", "/catalog", "/messages",
   "/profile", "/ratings", "/settings", "/teachers", "/wallet",
 ];
 
