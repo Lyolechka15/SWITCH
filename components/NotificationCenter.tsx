@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock3, MessageCircle, Star, Wallet } from "lucide-react";
+import { Bell, BookOpen, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Clock3, MessageCircle, Star, Wallet } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type MouseEvent } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { notificationHref, notificationRepository, type Notification } from "../lib/notificationRepository";
@@ -22,10 +22,19 @@ const icons = {
   hours_ad_reward: Wallet,
   hours_returned: Wallet,
   lesson_confirmation_required: CalendarClock,
+  lesson_confirmation_24h: CalendarClock,
+  lesson_confirmation_48h: CalendarClock,
+  lesson_under_review: CalendarClock,
+  lesson_review_resolved: CalendarCheck,
+  homework_assigned: BookOpen,
+  homework_submitted: BookOpen,
+  homework_reviewed: BookOpen,
+  homework_revision: BookOpen,
   hours_debited: Clock3,
   review_received: Star,
   system: Bell,
-};
+  unknown: Bell,
+} satisfies Record<Notification["event_type"], typeof Bell>;
 const date = new Intl.DateTimeFormat("ru", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 const pageSize = 30;
 

@@ -1,13 +1,20 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
+const knownEventType = z.enum([
+  "new_message", "booking_created", "booking_confirmed", "booking_declined", "booking_completed", "booking_cancelled", "lesson_reminder",
+  "hours_credited", "hours_debited", "review_received", "system",
+  "hours_welcome", "hours_returned", "lesson_confirmation_required", "hours_purchase", "hours_ad_reward",
+  "homework_assigned", "homework_submitted", "homework_reviewed", "homework_revision",
+  "lesson_confirmation_24h", "lesson_confirmation_48h", "lesson_under_review", "lesson_review_resolved",
+]);
+
 const notificationRow = z.object({
   id: z.string().uuid(),
-  event_type: z.enum([
-    "new_message", "booking_created", "booking_confirmed", "booking_declined", "booking_completed", "booking_cancelled", "lesson_reminder",
-    "hours_credited", "hours_debited", "review_received", "system",
-    "hours_welcome", "hours_returned", "lesson_confirmation_required", "hours_purchase", "hours_ad_reward",
-  ]),
+  event_type: z.string().transform(value => {
+    const known = knownEventType.safeParse(value);
+    return known.success ? known.data : "unknown" as const;
+  }),
   related_id: z.string().uuid().nullable(),
   title: z.string(),
   body: z.string(),
@@ -26,7 +33,15 @@ export function notificationHref(item: Pick<Notification, "event_type" | "relate
     case "booking_cancelled":
     case "booking_declined":
     case "booking_completed":
+    case "homework_assigned":
+    case "homework_submitted":
+    case "homework_reviewed":
+    case "homework_revision":
     case "lesson_confirmation_required":
+    case "lesson_confirmation_24h":
+    case "lesson_confirmation_48h":
+    case "lesson_under_review":
+    case "lesson_review_resolved":
     case "lesson_reminder": return `/calendar?booking=${encodeURIComponent(item.related_id)}`;
     case "hours_credited":
     case "hours_returned":
